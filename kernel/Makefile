@@ -2,7 +2,9 @@ CXX := clang++
 LD := ld.lld
 
 BUILD := ../build
-OBJECT := $(BUILD)/kernel.o
+SOURCES := main.cpp console.cpp printk.cpp
+OBJECTS := $(SOURCES:%.cpp=$(BUILD)/kernel-%.o)
+DEPFILES := $(OBJECTS:.o=.d)
 TARGET := $(BUILD)/kernel.elf
 
 CXXFLAGS := \
@@ -27,14 +29,16 @@ LDFLAGS := \
 
 all: $(TARGET)
 
-$(OBJECT): main.cpp font.h ../include/framebuffer_config.h Makefile | $(BUILD)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+$(BUILD)/kernel-%.o: %.cpp Makefile | $(BUILD)
+	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
-$(TARGET): $(OBJECT) linker.ld Makefile
-	$(LD) $(LDFLAGS) -o $@ $(OBJECT)
+$(TARGET): $(OBJECTS) linker.ld Makefile
+	$(LD) $(LDFLAGS) -o $@ $(OBJECTS)
 
 $(BUILD):
 	mkdir -p $@
 
 clean:
-	rm -f $(OBJECT) $(TARGET)
+	rm -f $(OBJECTS) $(DEPFILES) $(TARGET)
+
+-include $(DEPFILES)

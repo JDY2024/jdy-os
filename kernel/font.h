@@ -3,6 +3,9 @@
 
 #include <stdint.h>
 
+inline constexpr unsigned kFontWidth = 8;
+inline constexpr unsigned kFontHeight = 16;
+
 // Original jdy-os glyphs, dedicated to the public domain under CC0-1.0.
 // Each hex digit pair is one 5-bit row. GlyphRow expands these to 8x16
 // with one blank row at each end and one blank column at the left.
@@ -43,11 +46,40 @@ constexpr uint64_t Glyph(char c)
     if (c >= 'a' && c <= 'z') return kLowercase[c - 'a'];
     if (c >= '0' && c <= '9') return kDigits[c - '0'];
     switch (c) {
-    case ' ': return 0;
-    case '-': return 0x0000001f000000;
-    case ':': return 0x00040000040000;
+    case ' ': return 0x00000000000000;
     case '!': return 0x04040404040004;
-    default:  return 0x0e110102040004;
+    case '"': return 0x0a0a0a00000000;
+    case '#': return 0x0a0a1f0a1f0a0a;
+    case '$': return 0x040f140e051e04;
+    case '%': return 0x19190204081313;
+    case '&': return 0x0c12140815120d;
+    case '\'': return 0x04040800000000;
+    case '(': return 0x02040808080402;
+    case ')': return 0x08040202020408;
+    case '*': return 0x00150e1f0e1500;
+    case '+': return 0x0004041f040400;
+    case ',': return 0x00000000040408;
+    case '-': return 0x0000001f000000;
+    case '.': return 0x00000000000c0c;
+    case '/': return 0x01010204081010;
+    case ':': return 0x00040000040000;
+    case ';': return 0x00040000040408;
+    case '<': return 0x02040810080402;
+    case '=': return 0x00001f001f0000;
+    case '>': return 0x08040201020408;
+    case '?': return 0x0e110102040004;
+    case '@': return 0x0e11151716100f;
+    case '[': return 0x0e08080808080e;
+    case '\\': return 0x10100804020101;
+    case ']': return 0x0e02020202020e;
+    case '^': return 0x040a1100000000;
+    case '_': return 0x0000000000001f;
+    case '`': return 0x08040000000000;
+    case '{': return 0x02040408040402;
+    case '|': return 0x04040404040404;
+    case '}': return 0x08040402040408;
+    case '~': return 0x00000009160000;
+    default:  return Glyph('?');
     }
 }
 

@@ -1,7 +1,8 @@
-.PHONY: all clean run debug help
+.PHONY: all clean run debug test help
 
 # Shared by normal execution and the manually operated GDB session.
 QEMU := qemu-system-x86_64
+HOST_CXX ?= clang++
 QEMU_FLAGS := \
   -machine q35 \
   -m 512M \
@@ -29,12 +30,20 @@ debug: all
 	@echo 'Then: target remote localhost:1234 (CPU is paused until continue)'
 	$(QEMU) $(QEMU_FLAGS) -S -gdb tcp:127.0.0.1:1234
 
+test:
+	mkdir -p build
+	$(HOST_CXX) -std=c++20 -g -Wall -Wextra -fsanitize=address,undefined \
+	  -fno-sanitize-recover=all -Iinclude -Ikernel tests/console_test.cpp \
+	  kernel/console.cpp kernel/printk.cpp -o build/console_test
+	./build/console_test
+
 help:
 	@echo 'make        Build Bootloader and Kernel, and copy Kernel to ESP'
 	@echo 'make all    Same as make'
 	@echo 'make run    Build and start QEMU normally'
 	@echo 'make debug  Build and start QEMU paused, with GDB on localhost:1234'
 	@echo 'make clean  Remove Bootloader and Kernel build outputs'
+	@echo 'make test   Run the Console/printk host test with ASan and UBSan'
 	@echo 'make help   Show this help'
 	@echo 'GDB: gdb -q build/kernel.elf -> target remote localhost:1234'
-	@echo 'Manual: docs/step2-3-gdb-manual.md'
+	@echo 'Manual: docs/step3-2-console-gdb-manual.md'
